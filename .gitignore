@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build output
+www/
+dist/
+
+# Local Android config & generated files
+android/local.properties
+
+# Logs & OS/editor files
+*.log
+.DS_Store
+.idea/
+.vscode/
+
+# Local environment files
+.env
+.env.*

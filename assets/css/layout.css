@@ -1,0 +1,860 @@
+/* FINORA — LAYOUT */
+
+html {
+  background-color: var(--background);
+  transition: background-color var(--motion-duration-slow)
+    var(--motion-ease-standard);
+}
+
+body {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  color: var(--text-primary);
+  transition: color var(--motion-duration-slow) var(--motion-ease-standard);
+}
+
+/* Cahaya ambient lembut di belakang seluruh permukaan kaca. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 62% 52% at 8% 0%,
+      var(--body-glow-1),
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse 54% 50% at 96% 12%,
+      var(--body-glow-2),
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse 60% 56% at 50% 104%,
+      var(--body-glow-3),
+      transparent 66%
+    ),
+    linear-gradient(180deg, var(--background), var(--background-deep));
+  transition: background var(--motion-duration-slow) var(--motion-ease-standard);
+}
+
+/* Transisi antar dokumen memakai View Transitions bila didukung. Fallback
+   fade-out ditangani oleh components/motion.js. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: page-out var(--motion-duration-fast) var(--motion-ease-exit) both;
+}
+
+::view-transition-new(root) {
+  animation: page-in var(--motion-duration) var(--motion-ease-emphasized) both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.995);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.996);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.page-content > * {
+  animation: content-reveal var(--motion-duration-slow)
+    var(--motion-ease-emphasized) backwards;
+}
+
+.page-content > :nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.page-content > :nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.page-content > :nth-child(4) {
+  animation-delay: 120ms;
+}
+
+.page-content > :nth-child(n + 5) {
+  animation-delay: 160ms;
+}
+
+@keyframes content-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Fallback navigasi untuk browser tanpa View Transitions. */
+html.page-exiting .app-shell,
+html.page-exiting .bottom-nav {
+  opacity: 0;
+  transform: translateY(-5px) scale(0.99);
+  transition: opacity var(--motion-duration-fast) var(--motion-ease-exit),
+    transform var(--motion-duration-fast) var(--motion-ease-exit);
+}
+
+/* Overlay loading di tengah layar saat berpindah halaman. */
+.route-loader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-loader);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--loader-overlay);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--motion-duration) var(--motion-ease-standard),
+    visibility var(--motion-duration) var(--motion-ease-standard);
+}
+
+.route-loader.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.route-loader.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.route-loader-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+  padding: 24px 28px;
+  background: var(--surface-gradient);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow:
+    var(--shadow-float),
+    inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  text-align: center;
+  animation: loader-rise var(--motion-duration-slow)
+    var(--motion-ease-emphasized) both;
+}
+
+@keyframes loader-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.route-loader-media {
+  width: clamp(96px, 26vw, 120px);
+  height: auto;
+}
+
+.route-loader p {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+html.is-route-loading,
+html.is-route-loading body {
+  overflow: hidden;
+}
+
+/* Tombol kembali ke atas dengan scroll halus. */
+.scroll-top {
+  position: fixed;
+  right: 22px;
+  bottom: calc(var(--dock-space) + 12px + env(safe-area-inset-bottom));
+  z-index: var(--z-header);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--primary-dark);
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+  box-shadow:
+    var(--shadow-card-hover),
+    inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px) scale(0.9);
+  transition: opacity var(--transition), transform var(--transition),
+    visibility var(--transition), background var(--transition),
+    border-color var(--transition);
+}
+
+.scroll-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.scroll-top:hover {
+  background: var(--surface-gradient);
+  border-color: var(--lavender);
+  transform: translateY(-2px) scale(1.04);
+}
+
+.scroll-top:active {
+  transform: translateY(0) scale(0.94);
+}
+
+.scroll-top svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 767px) {
+  .scroll-top {
+    right: 14px;
+    bottom: calc(var(--dock-space) + 4px + env(safe-area-inset-bottom));
+    width: 42px;
+    height: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-loader,
+  .scroll-top {
+    transition: none;
+  }
+}
+
+/* =========================================================
+   APP SHELL
+   ========================================================= */
+.app-shell {
+  min-height: 100vh;
+  padding-bottom: calc(var(--dock-space) + env(safe-area-inset-bottom));
+}
+
+/* Elemen sidebar tetap ada untuk kompatibilitas struktur; navigasi utama
+   sekarang berupa dock melayang di bawah layar. */
+.sidebar {
+  display: none;
+}
+
+.app-main {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--content-max-width);
+  min-height: 100vh;
+  margin: 0 auto;
+}
+
+.app-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  padding: 32px 32px 0;
+}
+
+.app-header > div:not(.header-actions) {
+  flex: 1;
+  min-width: 0;
+}
+
+.header-brand {
+  flex-shrink: 0;
+  gap: 9px;
+  padding: 6px 12px 6px 6px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  box-shadow:
+    var(--shadow-card),
+    inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  transition: transform var(--transition), box-shadow var(--transition),
+    background var(--transition);
+}
+
+.header-brand .brand-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  box-shadow: 0 6px 14px rgba(109, 40, 217, 0.24);
+}
+
+.header-brand .brand-name {
+  font-size: 17px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .header-brand:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      var(--shadow-card-hover),
+      inset 0 1px 0 var(--glass-highlight);
+  }
+}
+
+.header-brand:active {
+  transform: scale(0.97);
+}
+
+.page-content {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+  padding: 24px 32px 44px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.header-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 6px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  box-shadow:
+    var(--shadow-card),
+    inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  transition: transform var(--transition), box-shadow var(--transition),
+    background var(--transition);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .header-profile:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      var(--shadow-card-hover),
+      inset 0 1px 0 var(--glass-highlight);
+  }
+}
+
+.header-profile:active {
+  transform: scale(0.97);
+}
+
+.header-profile-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.header-profile-meta strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.header-profile-meta small {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+/* =========================================================
+   FLOATING DOCK (gaya dock iPhone)
+   ========================================================= */
+.bottom-nav {
+  position: fixed;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: var(--z-bottom-nav);
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  max-width: calc(100vw - 20px);
+  padding: 8px 10px;
+  background: var(--dock-bg);
+  border: 1px solid var(--dock-border);
+  border-radius: 30px;
+  box-shadow: var(--dock-shadow);
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  transform: translateX(-50%);
+  animation: dock-enter var(--motion-duration-slow) var(--motion-ease-emphasized)
+    backwards;
+  transition: box-shadow var(--transition), background var(--transition);
+}
+
+@keyframes dock-enter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 22px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.bottom-nav-link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 58px;
+  height: 56px;
+  padding: 7px 9px 10px;
+  overflow: hidden;
+  color: var(--text-secondary);
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  transition: color var(--transition), background var(--transition),
+    transform var(--transition-fast);
+}
+
+.bottom-nav-link svg {
+  width: 22px;
+  height: 22px;
+  transition: transform var(--motion-duration) var(--motion-ease-spring),
+    color var(--transition);
+  will-change: transform;
+}
+
+.bottom-nav-link span {
+  transition: transform var(--motion-duration) var(--motion-ease-emphasized),
+    opacity var(--transition);
+}
+
+.bottom-nav-link::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  z-index: 1;
+  width: 4px;
+  height: 4px;
+  background: var(--primary);
+  border-radius: 50%;
+  opacity: 0;
+  transform: translateX(-50%) scale(0.4);
+  transition: opacity var(--transition),
+    transform var(--motion-duration) var(--motion-ease-spring);
+}
+
+.bottom-nav-link:hover,
+.bottom-nav-link:focus-visible {
+  color: var(--primary);
+  background: rgba(124, 58, 237, 0.08);
+}
+
+.bottom-nav-link:active {
+  transform: scale(0.93);
+}
+
+.bottom-nav-link:active svg {
+  transform: scale(0.92);
+}
+
+.bottom-nav-link.is-active {
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+}
+
+.bottom-nav-link.is-active svg {
+  color: var(--primary);
+}
+
+.bottom-nav-link.is-active::after {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bottom-nav-link:hover svg,
+  .bottom-nav-link:focus-visible svg {
+    transform: translateY(-5px) scale(1.22);
+  }
+
+  .bottom-nav-link:hover span,
+  .bottom-nav-link:focus-visible span {
+    transform: translateY(-1px);
+  }
+
+  .bottom-nav-link:hover + .bottom-nav-link svg,
+  .bottom-nav-link:has(+ .bottom-nav-link:hover) svg {
+    transform: translateY(-3px) scale(1.11);
+  }
+
+  .bottom-nav-link:has(+ .bottom-nav-link + .bottom-nav-link:hover) svg {
+    transform: translateY(-1px) scale(1.04);
+  }
+}
+
+/* =========================================================
+   MOBILE SHEET (menu Lainnya)
+   ========================================================= */
+.mobile-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sheet);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+
+.mobile-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--overlay);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity var(--motion-duration) var(--motion-ease-standard);
+}
+
+.mobile-sheet.is-open .mobile-sheet-backdrop {
+  opacity: 1;
+}
+
+.mobile-sheet-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: min(100%, 430px);
+  padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+  margin-bottom: calc(6px + env(safe-area-inset-bottom));
+  background: linear-gradient(150deg, var(--glass-strong), var(--glass));
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  box-shadow:
+    var(--shadow-float),
+    inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  opacity: 0;
+  transform: translateY(26px) scale(0.96);
+  transition: transform var(--motion-duration-slow) var(--motion-ease-emphasized),
+    opacity var(--motion-duration) var(--motion-ease-standard);
+}
+
+.mobile-sheet.is-open .mobile-sheet-panel {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.mobile-sheet .sheet-link {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: background var(--transition-fast), color var(--transition-fast),
+    transform var(--motion-duration) var(--motion-ease-emphasized),
+    opacity var(--motion-duration) var(--motion-ease-standard);
+}
+
+.mobile-sheet:not(.is-open) .mobile-sheet-panel {
+  transition-duration: var(--motion-duration), var(--motion-duration);
+}
+
+.mobile-sheet:not(.is-open) .sheet-link {
+  transition-delay: 0ms;
+}
+
+.mobile-sheet.is-open .sheet-link {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.mobile-sheet.is-open .sheet-link:nth-of-type(1) {
+  transition-delay: 50ms;
+}
+
+.mobile-sheet.is-open .sheet-link:nth-of-type(2) {
+  transition-delay: 90ms;
+}
+
+.mobile-sheet.is-open .sheet-link:nth-of-type(3) {
+  transition-delay: 130ms;
+}
+
+.mobile-sheet .sheet-link:active {
+  transform: scale(0.97);
+}
+
+.sheet-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  padding: 13px 13px;
+  color: var(--text-primary);
+  border-radius: 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: background var(--transition-fast), color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.sheet-link svg {
+  width: 19px;
+  height: 19px;
+  color: var(--primary);
+}
+
+.sheet-link:hover,
+.sheet-link.is-active {
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+}
+
+.sheet-link:active {
+  transform: scale(0.985);
+}
+
+.sheet-link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.sheet-handle {
+  width: 42px;
+  height: 4px;
+  margin: 2px auto 10px;
+  background: var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+
+body.sheet-open {
+  overflow: hidden;
+}
+
+/* =========================================================
+   PUBLIC / INDEX
+   ========================================================= */
+.index-body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.index-shell {
+  width: min(100%, 460px);
+}
+
+.index-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 34px;
+  text-align: center;
+  background: var(--surface-gradient);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow:
+    var(--shadow-float),
+    inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+}
+
+.index-logo {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 18px;
+  border-radius: 22px;
+  box-shadow:
+    0 16px 34px rgba(109, 40, 217, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.index-content h1 {
+  font-size: 40px;
+  letter-spacing: -0.03em;
+}
+
+.index-tagline {
+  margin-top: 6px;
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+.index-loader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 28px;
+  padding: 12px 18px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.index-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 24px;
+  padding: 14px 16px;
+  color: var(--danger-strong);
+  background: var(--danger-bg);
+  border-radius: var(--radius-md);
+  text-align: left;
+  font-size: 13px;
+}
+
+.index-status:empty {
+  display: none;
+}
+
+.index-status-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.index-status-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.index-content > .btn {
+  margin-top: 18px;
+}
+
+/* =========================================================
+   FATAL STATE
+   ========================================================= */
+.fatal-body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.fatal-shell {
+  width: min(100%, 560px);
+}
+
+.fatal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 34px;
+}
+
+.fatal-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-top: 8px;
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-radius: 16px;
+}
+
+.fatal-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.fatal-card h1 {
+  font-size: 24px;
+}
+
+.fatal-card p {
+  color: var(--text-secondary);
+}
+
+.fatal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* =========================================================
+   GRID HELPERS
+   ========================================================= */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.dashboard-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.85fr);
+  gap: 20px;
+}
+
+.dashboard-secondary-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.15fr);
+  gap: 20px;
+}
+
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav,
+  .route-loader-panel {
+    animation: none;
+  }
+
+  .mobile-sheet-panel,
+  .mobile-sheet .sheet-link {
+    transition: none;
+  }
+}

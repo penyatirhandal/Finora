@@ -1,0 +1,617 @@
+/* FINORA — RESPONSIVE */
+
+/* =========================================================
+   TABLET (<= 1023px)
+   ========================================================= */
+@media (max-width: 1023px) {
+  :root {
+    --glass-blur: 13px;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-main-grid,
+  .dashboard-secondary-grid,
+  .settings-grid,
+  .split-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-header {
+    padding: 26px 24px 0;
+  }
+
+  .page-content {
+    padding: 22px 24px 40px;
+  }
+}
+
+/* =========================================================
+   MOBILE (<= 767px)
+   ========================================================= */
+@media (max-width: 767px) {
+  :root {
+    --dock-space: 96px;
+    --glass-blur: 11px;
+  }
+
+  .app-header {
+    gap: 10px;
+    padding: 20px 16px 0;
+  }
+
+  .header-brand {
+    padding: 5px;
+    border-radius: 14px;
+  }
+
+  .header-brand .brand-logo {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  .header-brand .brand-name {
+    display: none;
+  }
+
+  .page-content {
+    padding: 18px 16px 28px;
+    gap: 16px;
+  }
+
+  .page-title {
+    font-size: 23px;
+  }
+
+  .page-subtitle {
+    font-size: 12.5px;
+  }
+
+  .header-profile {
+    padding: 4px;
+    border-radius: 14px;
+  }
+
+  .header-profile-meta {
+    display: none;
+  }
+
+  .header-profile .avatar {
+    width: 36px;
+    height: 36px;
+  }
+
+  .app-header > .btn,
+  .app-header .header-actions .btn {
+    min-height: 40px;
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+
+  .app-header > .btn span,
+  .app-header .header-actions .btn span {
+    display: none;
+  }
+
+  .app-header > .btn svg,
+  .app-header .header-actions .btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .stat-card {
+    padding: 15px;
+    gap: 9px;
+  }
+
+  .stat-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+  }
+
+  .stat-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .stat-value {
+    font-size: 20px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+  }
+
+  .stat-meta {
+    font-size: 10.5px;
+  }
+
+  .glass-card {
+    border-radius: var(--radius-md);
+  }
+
+  .card,
+  .data-card,
+  .settings-card {
+    padding: 16px;
+  }
+
+  .card-header {
+    margin-bottom: 14px;
+  }
+
+  .card-header h2 {
+    font-size: 15px;
+  }
+
+  .chart-card .chart-wrap {
+    min-height: 220px;
+  }
+
+  .chart-wrap canvas {
+    max-height: 230px;
+  }
+
+  .dashboard-main-grid,
+  .dashboard-secondary-grid,
+  .stack,
+  .settings-stack {
+    gap: 16px;
+  }
+
+  .comparison-body {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .comparison-chart-wrap,
+  .comparison-chart-empty {
+    align-self: center;
+  }
+
+  .toolbar {
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .toolbar .search-field {
+    flex: 1 1 100%;
+  }
+
+  .toolbar .select {
+    flex: 1 1 140px;
+    width: 100%;
+  }
+
+  .filter-dates {
+    width: 100%;
+  }
+
+  .date-field {
+    flex: 1 1 140px;
+  }
+
+  .date-field .input {
+    width: 100%;
+  }
+
+  .data-card {
+    padding: 14px;
+  }
+
+  .recent-category {
+    min-width: 0;
+    justify-content: flex-end;
+    text-align: right;
+    white-space: normal;
+  }
+
+  .recent-category > span:last-child {
+    min-width: 0;
+  }
+
+  .recent-category strong,
+  .recent-category small {
+    overflow-wrap: anywhere;
+  }
+
+  .history-item {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .history-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .history-main small {
+    white-space: normal;
+  }
+
+  .history-side {
+    padding-top: 1px;
+  }
+
+  .history-amount {
+    font-size: 12px;
+  }
+
+  .history-list {
+    gap: 8px;
+    overflow: visible;
+    background: transparent;
+    border: 0;
+  }
+
+  .history-item {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .history-item:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .savings-grid,
+  .wallets-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .saving-card,
+  .wallet-card {
+    padding: 16px;
+  }
+
+  .dashboard-wallets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .dashboard-wallet-card {
+    padding: 12px;
+  }
+
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+
+  .detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .modal {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal-surface {
+    max-width: none !important;
+    max-height: 92vh;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  }
+
+  .modal-header {
+    padding: 18px 18px 0;
+  }
+
+  .modal-body {
+    padding: 16px 18px 20px;
+  }
+
+  .modal-footer {
+    padding: 13px 18px calc(16px + env(safe-area-inset-bottom));
+  }
+
+  .modal-footer .btn {
+    flex: 1;
+  }
+
+  .toast-root {
+    right: 12px;
+    bottom: calc(var(--dock-space) + env(safe-area-inset-bottom));
+    width: calc(100vw - 24px);
+  }
+
+  .pagination {
+    justify-content: center;
+  }
+
+  .settings-grid {
+    gap: 14px;
+  }
+
+  .logout-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .logout-card .btn {
+    width: 100%;
+  }
+
+  .profile-hero {
+    padding: 13px;
+  }
+
+  .preference-row {
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+
+  .preference-row .theme-options {
+    width: 100%;
+  }
+
+  .theme-option {
+    flex: 1;
+    text-align: center;
+  }
+
+  .data-card-header {
+    margin-bottom: 12px;
+  }
+
+  /* ---------- Dock menyesuaikan layar kecil ---------- */
+  .bottom-nav {
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    padding: 7px 8px;
+    border-radius: 26px;
+  }
+
+  .bottom-nav-link {
+    min-width: 52px;
+    height: 52px;
+    padding: 6px 7px 9px;
+    border-radius: 18px;
+    font-size: 9px;
+  }
+
+  .bottom-nav-link svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* ---------- Table -> stacked cards ---------- */
+  .table-stack {
+    min-width: 0;
+  }
+
+  .table-stack thead {
+    display: none;
+  }
+
+  .table-stack,
+  .table-stack tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .table-stack tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .table-stack tr {
+    display: block;
+    padding: 12px 13px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .table-stack td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 5px 0;
+    border: 0;
+    text-align: right;
+  }
+
+  .table-stack td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  .table-stack td:first-child {
+    padding-top: 0;
+  }
+
+  .table-stack td:last-child {
+    margin-top: 6px;
+    padding-top: 10px;
+    padding-bottom: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .table-stack td[data-label=""]::before {
+    display: none;
+  }
+
+  .table-stack .cell-primary {
+    min-width: 0;
+    justify-content: flex-end;
+    text-align: right;
+  }
+
+  .table-stack .cell-primary small {
+    max-width: 180px;
+  }
+
+  .table-stack .cell-date {
+    align-items: flex-end;
+  }
+
+  .table-stack .row-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .table-stack.table-empty-row td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .table-stack.table-empty-row td::before {
+    display: none;
+  }
+
+  .table-wrap:has(.table-stack) {
+    overflow: visible;
+    background: transparent;
+    border: 0;
+  }
+
+  .table-stack .cell-person-button {
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .table-stack .cell-person-arrow {
+    display: none;
+  }
+
+  .profile-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .contact-hero {
+    align-items: flex-start;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE (<= 480px)
+   ========================================================= */
+@media (max-width: 480px) {
+  .index-content {
+    padding: 36px 22px;
+  }
+
+  .index-content h1 {
+    font-size: 34px;
+  }
+
+  .modal-footer {
+    flex-direction: column-reverse;
+  }
+
+  .modal-footer .btn {
+    width: 100%;
+  }
+
+  .contact-hero {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .contact-photo-actions {
+    justify-content: center;
+  }
+
+  .profile-record-head {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .profile-record-actions .btn {
+    flex: 1 1 40%;
+  }
+
+  .principal-target,
+  .principal-preview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .history-item {
+    flex-wrap: wrap;
+  }
+
+  .history-side {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 46px;
+  }
+
+  .saving-actions {
+    flex-wrap: wrap;
+  }
+
+  .saving-actions .btn {
+    flex: 1 1 40%;
+  }
+
+  .pagination-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .pagination-actions .btn {
+    flex: 1;
+  }
+
+  .header-actions {
+    gap: 6px;
+  }
+}
+
+/* =========================================================
+   VERY SMALL MOBILE (<= 359px)
+   ========================================================= */
+@media (max-width: 359px) {
+  .summary-grid,
+  .dashboard-wallets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page-content,
+  .app-header {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .bottom-nav {
+    gap: 0;
+    padding: 6px;
+    border-radius: 24px;
+  }
+
+  .bottom-nav-link {
+    min-width: 47px;
+    height: 50px;
+    padding: 5px 5px 8px;
+    font-size: 8.5px;
+  }
+
+  .bottom-nav-link svg {
+    width: 19px;
+    height: 19px;
+  }
+}
