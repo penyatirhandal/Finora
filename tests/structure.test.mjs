@@ -24,6 +24,7 @@ const REQUIRED_FILES = [
   'assets/css/responsive.css',
   'assets/js/local.js',
   'assets/js/photo.js',
+  'assets/js/backup-file.js',
   'assets/js/storage/db.js',
   'assets/js/storage/id.js',
   'assets/js/app.js',
@@ -56,6 +57,7 @@ const REQUIRED_FILES = [
   'assets/js/services/savings.service.js',
   'assets/js/services/wallet.service.js',
   'assets/js/services/history.service.js',
+  'assets/js/services/backup.service.js',
   'scripts/build-www.mjs',
   'tests/storage.test.mjs',
   'tests/utils.test.mjs',
@@ -524,6 +526,68 @@ test('tema gelap, foto profil, dan kontrol gulir terhubung', async () => {
 
   assert.match(native, /Style\.Dark/);
   assert.match(native, /onThemeChange/);
+});
+
+test('cadangan data lokal terhubung ke pengaturan dan plugin Capacitor', async () => {
+  const settingsHtml = await readFile(
+    path.join(root, 'pages/settings.html'),
+    'utf8'
+  );
+  const settings = await readFile(
+    path.join(root, 'assets/js/settings.js'),
+    'utf8'
+  );
+  const backupService = await readFile(
+    path.join(root, 'assets/js/services/backup.service.js'),
+    'utf8'
+  );
+  const backupFile = await readFile(
+    path.join(root, 'assets/js/backup-file.js'),
+    'utf8'
+  );
+  const database = await readFile(
+    path.join(root, 'assets/js/storage/db.js'),
+    'utf8'
+  );
+  const nativeBridge = await readFile(
+    path.join(root, 'assets/js/native-bridge.js'),
+    'utf8'
+  );
+  const pkg = JSON.parse(
+    await readFile(path.join(root, 'package.json'), 'utf8')
+  );
+  const pagesCss = await readFile(
+    path.join(root, 'assets/css/pages.css'),
+    'utf8'
+  );
+
+  assert.match(settingsHtml, /id="backup-create"/);
+  assert.match(settingsHtml, /id="backup-restore"/);
+  assert.match(settingsHtml, /id="backup-file-input"/);
+  assert.match(settingsHtml, /id="backup-message"/);
+  assert.match(settingsHtml, /accept="\.json,application\/json"/);
+
+  assert.match(settings, /createBackup/);
+  assert.match(settings, /restoreBackupData/);
+  assert.match(settings, /saveBackupFile/);
+  assert.match(settings, /parseBackupText/);
+  assert.match(settings, /confirmDialog/);
+
+  assert.match(backupService, /readAllTables/);
+  assert.match(backupService, /replaceAllTables/);
+  assert.match(backupService, /BACKUP_KIND/);
+  assert.match(database, /export function readAllTables/);
+  assert.match(database, /export async function replaceAllTables/);
+
+  assert.match(backupFile, /Directory\.Cache/);
+  assert.match(backupFile, /Share\.share/);
+  assert.match(backupFile, /download/);
+  assert.match(nativeBridge, /@capacitor\/filesystem/);
+  assert.match(nativeBridge, /@capacitor\/share/);
+  assert.equal(pkg.dependencies['@capacitor/filesystem'].startsWith('^8.'), true);
+  assert.equal(pkg.dependencies['@capacitor/share'].startsWith('^8.'), true);
+  assert.match(pagesCss, /\.backup-panel/);
+  assert.match(pagesCss, /\.backup-actions/);
 });
 
 test('tidak ada placeholder atau fungsi transaksi palsu di frontend', async () => {

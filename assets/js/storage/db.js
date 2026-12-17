@@ -240,6 +240,75 @@ export async function clearAllData() {
   await transactionDone(transaction);
 }
 
+// Membaca seluruh tabel dalam satu transaksi agar berkas cadangan konsisten.
+export function readAllTables() {
+  return openDb().then(
+    (database) =>
+      new Promise((resolve, reject) => {
+        const transaction = database.transaction(OBJECT_STORES, 'readonly');
+        const result = {};
+
+        transaction.oncomplete = () => resolve(result);
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () =>
+          reject(
+            transaction.error ||
+              new Error('Pembacaan data untuk cadangan dibatalkan.')
+          );
+
+        for (const table of OBJECT_STORES) {
+          const request = transaction.objectStore(table).getAll();
+
+          request.onsuccess = () => {
+            result[table] = request.result || [];
+          };
+        }
+      })
+  );
+}
+
+// Mengganti seluruh isi penyimpanan dalam satu transaksi. Bila salah satu
+// baris gagal ditulis, transaksi dibatalkan dan data lama tetap utuh.
+export async function replaceAllTables(tablesData) {
+  const database = await openDb();
+  const transaction = database.transaction(OBJECT_STORES, 'readwrite');
+  const done = transactionDone(transaction);
+
+  try {
+    for (const table of OBJECT_STORES) {
+      const store = transaction.objectStore(table);
+      const rows = Array.isArray(tablesData?.[table])
+        ? tablesData[table]
+        : [];
+
+      store.clear();
+
+      for (const row of rows) {
+        store.put(row);
+      }
+    }
+  } catch (error) {
+    try {
+      transaction.abort();
+    } catch {
+      // Transaksi mungkin sudah tidak aktif; error asli tetap dilaporkan.
+    }
+
+    await done.catch(() => {});
+    throw error;
+  }
+
+  await done;
+}
+
+export function getTableNames() {
+  return [...OBJECT_STORES];
+}
+
+export function getDatabaseVersion() {
+  return DB_VERSION;
+}
+
 export function getDatabaseName() {
   return DB_NAME;
 }

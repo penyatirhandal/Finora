@@ -17,7 +17,8 @@ Dibangun tanpa framework frontend: HTML5, CSS3, dan vanilla JavaScript (ES Modul
 - **Penambahan pokok**: tambah nominal ke catatan utang/piutang yang sudah ada. Total pokok diperbarui, status dihitung ulang, dan setiap penambahan dicatat sebagai riwayat tersendiri.
 - **Tabungan**: buat target, setor, tarik, edit, hapus, progres target, dan riwayat transaksi per target.
 - **Riwayat**: filter kategori dan tanggal, pencarian, sorting, dan pagination. Riwayat dibentuk otomatis dari data dompet, utang, piutang, penambahan pokok, dan tabungan.
-- **Pengaturan**: ubah nama dan foto profil, serta pilih tema **Terang**, **Gelap**, atau **Sistem**. Preferensi tema tersimpan di perangkat.
+- **Pengaturan**: ubah nama dan foto profil, pilih tema **Terang**, **Gelap**, atau **Sistem**, serta buat dan pulihkan cadangan data lokal. Preferensi tema tersimpan di perangkat.
+- **Cadangan data**: unduh seluruh data lokal sebagai berkas JSON (di Android dapat disimpan melalui lembar berbagi) dan pulihkan kembali dari berkas cadangan Finora. Pemulihan mengganti seluruh data secara atomik setelah konfirmasi.
 - **Android**: status bar native yang menyesuaikan tema, tombol kembali, dan splash screen.
 - **Transisi halus**: overlay loading GIF di tengah layar saat berpindah halaman, View Transitions, animasi modal, toast, sheet, kartu, navigasi, dan tombol yang menghormati `prefers-reduced-motion`.
 - **Gulir nyaman**: momentum native di ponsel, `scroll-behavior: smooth`, dan tombol **Kembali ke atas** yang muncul setelah halaman digulir.
@@ -34,7 +35,7 @@ Pembayaran utang, pengembalian piutang, penambahan pokok, setoran/penarikan tabu
 | Logika | Vanilla JavaScript (ES Modules) |
 | Penyimpanan | IndexedDB (`finora-local`) |
 | Grafik | Chart.js 4.4.7 |
-| Ikon | Lucide 1.69.0 |
+| Ikon | Registry SVG lokal inline |
 | Font | Plus Jakarta Sans |
 | Aplikasi Android | Capacitor 8 |
 | Build APK | GitHub Actions |
@@ -85,7 +86,9 @@ Semua baris memakai `user_id = 'local-device'`. Profil awal bernama **Pengguna F
 
 Saat aplikasi lama (versi 1) dibuka dengan versi ini, migrasi otomatis membuat kontak dari nama unik dan menyimpan nominal pokok awal pada setiap catatan. Upgrade dari versi 2 ke versi 3 hanya menambahkan tabel dompet tanpa mengubah data lama. Riwayat pembayaran, pengembalian, dan tabungan lama tetap dipertahankan.
 
-Data hanya tersimpan di perangkat. Tidak ada sinkronisasi, cadangan cloud, atau pengiriman data ke internet. Menghapus aplikasi atau membersihkan data aplikasi akan menghapus seluruh catatan secara permanen. Pindahkan data secara manual jika ingin berpindah perangkat.
+Data hanya tersimpan di perangkat. Tidak ada sinkronisasi, cadangan cloud, atau pengiriman data ke internet. Menghapus aplikasi atau membersihkan data aplikasi akan menghapus seluruh catatan secara permanen.
+
+Gunakan **Cadangkan Data** di halaman Pengaturan untuk membuat berkas JSON berisi seluruh tabel. Di browser berkas langsung diunduh; di Android berkas disiapkan di cache aplikasi lalu lembar berbagi dibuka agar dapat disimpan ke Files, Drive, atau aplikasi lain. **Pulihkan Data** membaca berkas cadangan Finora, memvalidasi isinya, meminta konfirmasi, lalu mengganti seluruh data dalam satu transaksi IndexedDB. Bila berkas tidak valid, data lama tidak diubah.
 
 ## Menjalankan Secara Lokal
 
@@ -108,7 +111,7 @@ Perintah tersebut menjalankan:
 
 | Perintah | Cakupan |
 |---|---|
-| `npm run test:storage` | CRUD dompet, transfer atomik, utang, piutang, tabungan, profil, kontak, foto, penambahan pokok, migrasi IndexedDB, riwayat, dan dashboard dengan `fake-indexeddb`. |
+| `npm run test:storage` | CRUD dompet, transfer atomik, utang, piutang, tabungan, profil, kontak, foto, penambahan pokok, migrasi IndexedDB, cadangan/pemulihan, riwayat, dan dashboard dengan `fake-indexeddb`. |
 | `npm run test:utils` | Validasi nominal, tanggal, format mata uang, metadata dompet, dan utilitas lain. |
 | `npm run test:structure` | Kelengkapan berkas, impor JavaScript, struktur halaman, token motion, serta tidak adanya sisa modul login/cloud. |
 
@@ -167,8 +170,8 @@ APK debug ditandatangani dengan kunci debug. Jika kunci dari build sebelumnya be
 
 ## Batasan
 
-- Tidak ada login, sinkronisasi antarperangkat, atau cadangan otomatis.
-- Data bergantung pada penyimpanan aplikasi Android. Pengguna bertanggung jawab menjaga perangkat dan melakukan pencatatan ulang bila data hilang.
+- Tidak ada login, sinkronisasi antarperangkat, atau cadangan otomatis. Cadangan hanya dibuat saat Anda menekan **Cadangkan Data** di Pengaturan.
+- Data bergantung pada penyimpanan aplikasi Android. Pengguna bertanggung jawab menjaga perangkat dan berkas cadangan sendiri.
 - Build saat ini adalah APK debug untuk pemasangan langsung (sideload), bukan untuk Play Store.
 
 Versi cloud sebelumnya tetap dapat dipulihkan dari riwayat Git (commit `6e6504b`) bila suatu saat diperlukan.

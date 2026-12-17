@@ -12,12 +12,24 @@ import {
 } from './services/profile.service.js';
 import { fileToAvatarDataUrl } from './photo.js';
 import {
+  createBackup,
+  getBackupFileName,
+  MAX_BACKUP_BYTES,
+  parseBackupText,
+  restoreBackupData,
+  serializeBackup
+} from './services/backup.service.js';
+import {
+  readBackupFileText,
+  saveBackupFile
+} from './backup-file.js';
+import {
   getThemePreference,
   onThemeChange,
   setThemePreference
 } from './theme.js';
 import { icon, refreshIcons } from './icons.js';
-import { escapeHtml, getErrorMessage } from './utils.js';
+import { escapeHtml, formatDateTime, getErrorMessage } from './utils.js';
 
 const THEME_HINTS = {
   light: 'Selalu menggunakan tema terang.',
@@ -34,6 +46,10 @@ const elements = {
   photoUpload: document.getElementById('profile-photo-upload'),
   photoRemove: document.getElementById('profile-photo-remove'),
   photoMessage: document.getElementById('profile-photo-message'),
+  backupCreate: document.getElementById('backup-create'),
+  backupRestore: document.getElementById('backup-restore'),
+  backupFileInput: document.getElementById('backup-file-input'),
+  backupMessage: document.getElementById('backup-message'),
   themeOptions: Array.from(document.querySelectorAll('[data-theme-option]')),
   themeHint: document.querySelector('[data-theme-hint]')
 };
@@ -42,6 +58,7 @@ let currentUser = null;
 let currentProfile = null;
 let photoBound = false;
 let themeBound = false;
+let backupBound = false;
 
 export async function initPage({ user, profile }) {
   currentUser = user;
@@ -50,6 +67,7 @@ export async function initPage({ user, profile }) {
 
   bindProfileForm();
   bindPhotoActions();
+  bindBackupActions();
   bindThemeControls();
   syncThemeControls();
   renderProfilePhoto(profile);
@@ -206,6 +224,151 @@ function renderProfilePhoto(profile) {
 
   if (elements.photoRemove) {
     elements.photoRemove.hidden = !hasPhoto;
+  }
+}
+
+function bindBackupActions() {
+  if (backupBound) {
+    return;
+  }
+
+  backupBound = true;
+  elements.backupCreate?.addEventListener('click', handleBackupCreate);
+  elements.backupRestore?.addEventListener('click', () => {
+    if (elements.backupFileInput) {
+      elements.backupFileInput.value = '';
+      elements.backupFileInput.click();
+    }
+  });
+  elements.backupFileInput?.addEventListener('change', handleBackupRestore);
+}
+
+async function handleBackupCreate() {
+  hideStatus(elements.backupMessage);
+  setButtonLoading(elements.backupCreate, true, 'Menyiapkan...');
+
+  try {
+    const backup = await createBackup();
+    const filename = getBackupFileName();
+    const result = await saveBackupFile(filename, serializeBackup(backup));
+
+    if (result === 'cancelled') {
+      showToast('Berbagi cadangan dibatalkan.', 'info');
+      return;
+    }
+
+    const locationMessage =
+      result === 'downloaded'
+        ? ` dan diunduh sebagai ${filename}`
+        : ' dan siap disimpan melalui lembar berbagi';
+
+    showStatus(
+      elements.backupMessage,
+      `Cadangan berhasil dibuat (${backup.totalRows} data)${locationMessage}.`,
+      'success'
+    );
+    showToast('Cadangan berhasil dibuat.', 'success');
+  } catch (error) {
+    console.error('Failed to create backup:', error);
+    showStatus(
+      elements.backupMessage,
+      getErrorMessage(error, 'Cadangan gagal dibuat. Silakan coba lagi.'),
+      'error'
+    );
+  } finally {
+    setButtonLoading(elements.backupCreate, false);
+  }
+}
+
+async function handleBackupRestore() {
+  const file = elements.backupFileInput?.files?.[0];
+
+  if (!file) {
+    return;
+  }
+
+  hideStatus(elements.backupMessage);
+
+  if (Number(file.size) > MAX_BACKUP_BYTES) {
+    showStatus(
+      elements.backupMessage,
+      'Ukuran berkas cadangan melebihi batas 25 MB.',
+      'error'
+    );
+    resetBackupInput();
+    return;
+  }
+
+  setButtonLoading(elements.backupRestore, true, 'Memeriksa...');
+
+  let backup;
+
+  try {
+    backup = parseBackupText(await readBackupFileText(file));
+  } catch (error) {
+    console.error('Failed to validate backup file:', error);
+    setButtonLoading(elements.backupRestore, false);
+    showStatus(
+      elements.backupMessage,
+      getErrorMessage(error, 'Berkas cadangan tidak dapat dibaca.'),
+      'error'
+    );
+    resetBackupInput();
+    return;
+  }
+
+  setButtonLoading(elements.backupRestore, false);
+  resetBackupInput();
+
+  const exportedAt = formatDateTime(backup.exportedAt);
+  const exportInfo =
+    exportedAt !== '-'
+      ? ` yang dibuat pada ${exportedAt}`
+      : '';
+
+  const confirmed = await confirmDialog({
+    title: 'Pulihkan data dari cadangan?',
+    message: `Berkas berisi ${backup.totalRows} data${exportInfo}. Seluruh data yang saat ini tersimpan di perangkat akan diganti dengan isi cadangan. Tindakan ini tidak dapat dibatalkan.`,
+    confirmLabel: 'Pulihkan Data',
+    cancelLabel: 'Batal',
+    danger: true
+  });
+
+  if (!confirmed) {
+    return;
+  }
+
+  hideStatus(elements.backupMessage);
+  setButtonLoading(elements.backupRestore, true, 'Memulihkan...');
+
+  try {
+    await restoreBackupData(backup.data);
+    showStatus(
+      elements.backupMessage,
+      'Data berhasil dipulihkan. Memuat ulang halaman...',
+      'success'
+    );
+    showToast('Data berhasil dipulihkan.', 'success');
+
+    if (elements.backupCreate) {
+      elements.backupCreate.disabled = true;
+    }
+
+    globalThis.setTimeout(() => window.location.reload(), 800);
+  } catch (error) {
+    console.error('Failed to restore backup:', error);
+    setButtonLoading(elements.backupRestore, false);
+    showStatus(
+      elements.backupMessage,
+      getErrorMessage(error, 'Data gagal dipulihkan. Data lama tetap utuh.'),
+      'error'
+    );
+  }
+}
+
+function resetBackupInput() {
+  if (elements.backupFileInput) {
+    elements.backupFileInput.value = '';
   }
 }
 

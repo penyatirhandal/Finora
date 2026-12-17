@@ -75,6 +75,37 @@
                 </div>
               </form>
             </section>
+
+            <section class="glass-card settings-card backup-card" aria-labelledby="backup-card-title">
+              <div class="settings-card-header">
+                <h2 id="backup-card-title"><i data-lucide="database-backup" aria-hidden="true"></i> Cadangan Data</h2>
+                <p>Simpan seluruh catatan ke berkas JSON atau pulihkan dari cadangan Finora.</p>
+              </div>
+
+              <div class="backup-panel">
+                <div class="backup-panel-info">
+                  <span class="backup-panel-icon" aria-hidden="true"><i data-lucide="shield-check"></i></span>
+                  <div>
+                    <strong>Cadangan lokal berupa berkas JSON</strong>
+                    <small>Mencakup profil, kontak, utang, piutang, tabungan, dompet, dan riwayat transaksi. Berkas tidak diunggah ke server.</small>
+                  </div>
+                </div>
+
+                <div class="backup-actions">
+                  <button type="button" class="btn btn-primary" id="backup-create">
+                    <i data-lucide="download" aria-hidden="true"></i>
+                    <span>Cadangkan Data</span>
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="backup-restore">
+                    <i data-lucide="upload" aria-hidden="true"></i>
+                    <span>Pulihkan Data</span>
+                  </button>
+                  <input id="backup-file-input" type="file" accept=".json,application/json" hidden>
+                </div>
+              </div>
+
+              <div id="backup-message" class="form-status" role="status" hidden></div>
+            </section>
           </div>
 
           <div class="settings-stack">
@@ -129,9 +160,10 @@
 
               <div class="preference-row">
                 <div>
-                  <strong>Cadangan</strong>
+                  <strong>Hapus data aplikasi</strong>
                   <small>Menghapus aplikasi atau membersihkan data aplikasi akan menghapus seluruh catatan secara permanen.</small>
                 </div>
+                <span class="badge badge-danger">Permanen</span>
               </div>
             </section>
           </div>

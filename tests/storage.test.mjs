@@ -17,6 +17,7 @@ const historyService = await import('../assets/js/services/history.service.js');
 const dashboardService = await import(
   '../assets/js/services/dashboard.service.js'
 );
+const backupService = await import('../assets/js/services/backup.service.js');
 const { validateImageFile } = await import('../assets/js/photo.js');
 
 beforeEach(async () => {
@@ -953,4 +954,162 @@ test('dashboard menghitung ringkasan dari penyimpanan lokal', async () => {
   assert.equal(dashboard.summary.activeDebtCount, 1);
   assert.equal(dashboard.recent.length, 5);
   assert.equal(dashboard.recent[0].transaction_date, '2026-01-11');
+});
+
+test('cadangan membuat berkas lengkap dan memulihkan seluruh data secara utuh', async () => {
+  await profileService.updateProfile(LOCAL_USER_ID, {
+    fullName: 'Rina Pratama'
+  });
+  const debt = await debtService.createDebt(LOCAL_USER_ID, {
+    lenderName: 'Budi',
+    amount: 75000,
+    transactionDate: '2026-03-01'
+  });
+  await debtService.recordDebtPayment({
+    userId: LOCAL_USER_ID,
+    debtId: debt.id,
+    amount: 25000,
+    paymentDate: '2026-03-05'
+  });
+  await walletService.createWallet(LOCAL_USER_ID, {
+    name: 'Dompet Cadangan',
+    type: 'cash',
+    color: 'emerald',
+    initialBalance: 120000
+  });
+
+  const backup = await backupService.createBackup();
+
+  assert.equal(backup.app, backupService.BACKUP_APP);
+  assert.equal(backup.kind, backupService.BACKUP_KIND);
+  assert.equal(backup.formatVersion, backupService.BACKUP_FORMAT_VERSION);
+  assert.equal(backup.dbVersion, db.getDatabaseVersion());
+  assert.equal(backup.counts.profiles, 1);
+  assert.equal(backup.counts.debts, 1);
+  assert.equal(backup.counts.debt_payments, 1);
+  assert.equal(backup.counts.wallets, 1);
+  assert.equal(
+    backup.totalRows,
+    Object.values(backup.counts).reduce((sum, count) => sum + count, 0)
+  );
+  assert.match(
+    backupService.getBackupFileName(new Date(2026, 11, 17, 9, 5)),
+    /^finora-backup-2026-12-17-0905\.json$/
+  );
+
+  const text = backupService.serializeBackup(backup);
+  const parsed = backupService.parseBackupText(text);
+
+  assert.equal(parsed.valid, true);
+  assert.equal(parsed.formatVersion, 1);
+  assert.equal(parsed.totalRows, backup.totalRows);
+  assert.deepEqual(parsed.data, backup.data);
+
+  await db.clearAllData();
+  await profileService.getOrCreateProfile({ id: LOCAL_USER_ID });
+  await walletService.createWallet(LOCAL_USER_ID, {
+    name: 'Data Baru',
+    type: 'bank',
+    color: 'blue',
+    initialBalance: 5000
+  });
+
+  assert.deepEqual(
+    (await walletService.listWallets(LOCAL_USER_ID)).map((item) => item.name),
+    ['Data Baru']
+  );
+
+  const restored = await backupService.restoreBackupData(parsed.data);
+
+  assert.equal(restored.valid, true);
+  assert.equal(
+    (await profileService.getProfile(LOCAL_USER_ID)).full_name,
+    'Rina Pratama'
+  );
+  const debts = await debtService.listDebts(LOCAL_USER_ID);
+  assert.equal(debts.length, 1);
+  assert.equal(debts[0].paid_amount, 25000);
+  assert.equal(debts[0].status, 'partial');
+  assert.equal(
+    (await debtService.listDebtPayments(LOCAL_USER_ID, debt.id)).length,
+    1
+  );
+  assert.deepEqual(
+    (await walletService.listWallets(LOCAL_USER_ID)).map((item) => item.name),
+    ['Dompet Cadangan']
+  );
+});
+
+test('cadangan menolak berkas rusak, versi asing, dan ID ganda tanpa merusak data', async () => {
+  await profileService.updateProfile(LOCAL_USER_ID, {
+    fullName: 'Data Aman'
+  });
+
+  assert.throws(() => backupService.parseBackupText(''), /kosong/);
+  assert.throws(() => backupService.parseBackupText('{bukan json'), /valid/);
+  assert.throws(
+    () =>
+      backupService.parseBackupText(
+        JSON.stringify({
+          app: 'aplikasi-lain',
+          kind: backupService.BACKUP_KIND,
+          formatVersion: 1,
+          data: {}
+        })
+      ),
+    /bukan cadangan Finora/
+  );
+  assert.throws(
+    () =>
+      backupService.parseBackupText(
+        JSON.stringify({
+          app: backupService.BACKUP_APP,
+          kind: backupService.BACKUP_KIND,
+          formatVersion: 99,
+          data: {}
+        })
+      ),
+    /versi Finora yang lebih baru/
+  );
+  assert.throws(
+    () =>
+      backupService.parseBackupText(
+        JSON.stringify({
+          app: backupService.BACKUP_APP,
+          kind: backupService.BACKUP_KIND,
+          formatVersion: 1,
+          data: {
+            debts: [
+              { id: 'sama', user_id: LOCAL_USER_ID },
+              { id: 'sama', user_id: LOCAL_USER_ID }
+            ]
+          }
+        })
+      ),
+    /ID data yang ganda/
+  );
+  assert.throws(
+    () =>
+      backupService.parseBackupText(
+        JSON.stringify({
+          app: backupService.BACKUP_APP,
+          kind: backupService.BACKUP_KIND,
+          formatVersion: 1,
+          data: { profiles: 'bukan-array' }
+        })
+      ),
+    /tidak valid/
+  );
+
+  await assert.rejects(
+    backupService.restoreBackupData({
+      profiles: [{ nama: 'tanpa id' }]
+    }),
+    /rusak/
+  );
+
+  assert.equal(
+    (await profileService.getProfile(LOCAL_USER_ID)).full_name,
+    'Data Aman'
+  );
 });

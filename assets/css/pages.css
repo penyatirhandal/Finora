@@ -490,6 +490,64 @@
   gap: 15px;
 }
 
+.backup-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--primary-soft), var(--hero-end));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.backup-panel-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.backup-panel-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--primary-dark);
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.backup-panel-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.backup-panel-info strong {
+  display: block;
+  font-size: 13px;
+}
+
+.backup-panel-info small {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.backup-actions .btn {
+  flex: 1 1 150px;
+}
+
 .preference-row {
   display: flex;
   align-items: center;
