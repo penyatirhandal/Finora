@@ -21,6 +21,7 @@ import {
 import { renderSummaryCards, summaryLoading } from './components/summary.js';
 import { errorState, tableSkeleton } from './components/states.js';
 import { showToast } from './components/toast.js';
+import { animateCountUp, countUpAttributes } from './components/count-up.js';
 
 const elements = {
   greeting: document.getElementById('dashboard-greeting'),
@@ -154,6 +155,7 @@ function renderSummary(data) {
     {
       label: 'Saldo Dompet',
       value: formatCurrency(summary.totalWalletBalance),
+      countTo: summary.totalWalletBalance,
       meta:
         summary.walletCount > 0
           ? `${summary.walletCount} dompet aktif`
@@ -167,6 +169,7 @@ function renderSummary(data) {
     {
       label: 'Total Utang',
       value: formatCurrency(summary.totalDebt),
+      countTo: summary.totalDebt,
       meta:
         summary.activeDebtCount > 0
           ? `${summary.activeDebtCount} utang aktif`
@@ -180,6 +183,7 @@ function renderSummary(data) {
     {
       label: 'Total Piutang',
       value: formatCurrency(summary.totalReceivable),
+      countTo: summary.totalReceivable,
       meta:
         summary.activeReceivableCount > 0
           ? `${summary.activeReceivableCount} piutang aktif`
@@ -193,6 +197,7 @@ function renderSummary(data) {
     {
       label: 'Total Tabungan',
       value: formatCurrency(summary.totalSavings),
+      countTo: summary.totalSavings,
       meta:
         summary.totalTarget > 0
           ? `${savingsProgress}% dari ${formatCurrency(summary.totalTarget)}`
@@ -222,6 +227,19 @@ function renderComparison(comparison) {
         ? 'Utang lebih besar dari piutang'
         : 'Utang dan piutang seimbang';
 
+  const debtAttrs = countUpAttributes({
+    value: comparison.debt,
+    key: 'dashboard:comparison:debt'
+  });
+  const receivableAttrs = countUpAttributes({
+    value: comparison.receivable,
+    key: 'dashboard:comparison:receivable'
+  });
+  const netAttrs = countUpAttributes({
+    value: Math.abs(net),
+    key: 'dashboard:comparison:net'
+  });
+
   elements.comparison.innerHTML = `
     <div class="comparison-chart-wrap">
       <canvas id="comparison-chart" aria-label="Grafik perbandingan utang dan piutang" role="img"></canvas>
@@ -230,20 +248,20 @@ function renderComparison(comparison) {
       <div class="legend-item">
         <span class="legend-dot legend-dot-danger" aria-hidden="true"></span>
         <div>
-          <strong>${formatCurrency(comparison.debt)}</strong>
+          <strong${debtAttrs}>${formatCurrency(comparison.debt)}</strong>
           <small>Sisa utang</small>
         </div>
       </div>
       <div class="legend-item">
         <span class="legend-dot legend-dot-info" aria-hidden="true"></span>
         <div>
-          <strong>${formatCurrency(comparison.receivable)}</strong>
+          <strong${receivableAttrs}>${formatCurrency(comparison.receivable)}</strong>
           <small>Sisa piutang</small>
         </div>
       </div>
       <div class="comparison-net">
         ${netLabel}
-        <strong>${formatCurrency(Math.abs(net))}</strong>
+        <strong${netAttrs}>${formatCurrency(Math.abs(net))}</strong>
       </div>
     </div>
   `;
@@ -252,6 +270,7 @@ function renderComparison(comparison) {
     document.getElementById('comparison-chart'),
     comparison
   );
+  animateCountUp(elements.comparison);
 }
 
 function renderWallets(wallets) {
@@ -280,6 +299,10 @@ function renderWallets(wallets) {
       const balance = Number(wallet.balance) || 0;
       const progress =
         target > 0 ? Math.round(calcProgressRaw(balance, target)) : null;
+      const balanceAttrs = countUpAttributes({
+        value: balance,
+        key: `dashboard:wallet:${wallet.id}:balance`
+      });
 
       return `
         <a class="dashboard-wallet-card wallet-tone-${escapeHtml(
@@ -292,7 +315,7 @@ function renderWallets(wallets) {
             <strong>${escapeHtml(wallet.name)}</strong>
             <small>${escapeHtml(type.label)}</small>
           </span>
-          <span class="dashboard-wallet-balance">${formatCurrency(balance)}</span>
+          <span class="dashboard-wallet-balance"${balanceAttrs}>${formatCurrency(balance)}</span>
           ${
             progress !== null
               ? `<span class="dashboard-wallet-progress">
@@ -310,6 +333,7 @@ function renderWallets(wallets) {
     .join('');
 
   refreshIcons();
+  animateCountUp(elements.wallets);
 }
 
 function renderActiveSavings(activeSavings) {
@@ -339,6 +363,14 @@ function renderActiveSavings(activeSavings) {
         item.current_amount,
         item.target_amount
       );
+      const currentAttrs = countUpAttributes({
+        value: item.current_amount,
+        key: `dashboard:saving:${item.id}:current`
+      });
+      const targetAttrs = countUpAttributes({
+        value: item.target_amount,
+        key: `dashboard:saving:${item.id}:target`
+      });
 
       return `
         <div class="active-saving-item">
@@ -350,15 +382,19 @@ function renderActiveSavings(activeSavings) {
             <div class="progress-bar" style="--progress: ${visualProgress}%"></div>
           </div>
           <div class="active-saving-meta">
-            <span>${formatCurrency(item.current_amount)} / ${formatCurrency(
+            <span><span${currentAttrs}>${formatCurrency(
+              item.current_amount
+            )}</span> / <span${targetAttrs}>${formatCurrency(
               item.target_amount
-            )}</span>
+            )}</span></span>
             <span>${item.target_date ? formatDate(item.target_date) : 'Tanpa tenggat'}</span>
           </div>
         </div>
       `;
     })
     .join('');
+
+  animateCountUp(elements.activeSavings);
 }
 
 function renderRecent(recent) {

@@ -128,6 +128,7 @@ const ledger = createLedgerPage({
       {
         label: 'Total Utang',
         value: formatCurrency(summary.totalAmount),
+        countTo: summary.totalAmount,
         meta:
           summary.activeCount > 0
             ? `${summary.activeCount} utang aktif`
@@ -139,6 +140,7 @@ const ledger = createLedgerPage({
       {
         label: 'Sudah Dibayar',
         value: formatCurrency(summary.totalPaid),
+        countTo: summary.totalPaid,
         meta: `${paidPercent}% dari total utang`,
         iconName: 'circle-check-big',
         tone: 'success',
@@ -147,6 +149,7 @@ const ledger = createLedgerPage({
       {
         label: 'Sisa Utang',
         value: formatCurrency(summary.totalRemaining),
+        countTo: summary.totalRemaining,
         meta: getStatusMeta('debt', summary.totalRemaining > 0 ? 'unpaid' : 'paid')
           .label,
         iconName: 'circle-alert',

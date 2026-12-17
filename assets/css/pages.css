@@ -177,10 +177,11 @@
 
 .saving-amounts strong {
   font-size: 20px;
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
 }
 
-.saving-amounts span {
+.saving-amounts > span {
   color: var(--text-muted);
   font-size: 10.5px;
 }
@@ -818,7 +819,7 @@
   box-shadow: inset 0 1px 0 var(--glass-highlight);
 }
 
-.wallet-balance span {
+.wallet-balance > span {
   color: var(--text-secondary);
   font-size: 10.5px;
 }
@@ -826,6 +827,7 @@
 .wallet-balance strong {
   color: var(--wallet-ink, var(--text-primary));
   font-size: 22px;
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
 }
 

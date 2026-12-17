@@ -20,7 +20,7 @@ Dibangun tanpa framework frontend: HTML5, CSS3, dan vanilla JavaScript (ES Modul
 - **Pengaturan**: ubah nama dan foto profil, pilih tema **Terang**, **Gelap**, atau **Sistem**, serta buat dan pulihkan cadangan data lokal. Preferensi tema tersimpan di perangkat.
 - **Cadangan data**: unduh seluruh data lokal sebagai berkas JSON (di Android dapat disimpan melalui lembar berbagi) dan pulihkan kembali dari berkas cadangan Finora. Pemulihan mengganti seluruh data secara atomik setelah konfirmasi.
 - **Android**: status bar native yang menyesuaikan tema, tombol kembali, dan splash screen.
-- **Transisi halus**: overlay loading GIF di tengah layar saat berpindah halaman, View Transitions, animasi modal, toast, sheet, kartu, navigasi, dan tombol yang menghormati `prefers-reduced-motion`.
+- **Transisi halus**: overlay loading GIF di tengah layar saat berpindah halaman, View Transitions, animasi modal, toast, sheet, kartu, navigasi, tombol, dan hitung naik angka saldo (count-up) yang menghormati `prefers-reduced-motion`.
 - **Gulir nyaman**: momentum native di ponsel, `scroll-behavior: smooth`, dan tombol **Kembali ke atas** yang muncul setelah halaman digulir.
 - **Responsif** untuk desktop, tablet, dan ponsel.
 

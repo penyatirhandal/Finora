@@ -190,6 +190,7 @@
   margin-top: 2px;
   color: var(--wallet-ink);
   font-size: 17px;
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -297,6 +298,7 @@
 
 .legend-item strong {
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .legend-item small {
@@ -317,6 +319,7 @@
   margin-top: 2px;
   color: var(--text-primary);
   font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 
 .active-savings {
@@ -359,6 +362,7 @@
   gap: 8px;
   color: var(--text-muted);
   font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
 }
 
 .recent-table {

@@ -57,10 +57,16 @@ function ensureLoaderElement() {
 
 function setLoaderActive(active) {
   const element = ensureLoaderElement();
+  const wasActive = element.classList.contains('is-active');
 
   element.classList.toggle('is-active', active);
   element.setAttribute('aria-hidden', active ? 'false' : 'true');
   document.documentElement.classList.toggle('is-route-loading', active);
+
+  if (wasActive && !active) {
+    // Beri tahu komponen lain (mis. animasi count-up saldo) bahwa halaman siap.
+    document.dispatchEvent(new CustomEvent('finora:route-idle'));
+  }
 }
 
 function isInternalNavigation(link) {

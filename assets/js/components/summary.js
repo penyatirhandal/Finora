@@ -1,9 +1,14 @@
 import { escapeHtml } from '../utils.js';
 import { icon, refreshIcons } from '../icons.js';
+import { animateCountUp, countUpAttributes } from './count-up.js';
 
-function summaryCardMarkup(card) {
+function summaryCardMarkup(card, containerKey) {
   const tone = card.tone || 'primary';
   const metaIcon = card.metaIcon ? icon(card.metaIcon) : '';
+  const countAttrs = countUpAttributes({
+    value: card.countTo,
+    key: `${containerKey}:${card.countKey || card.label}`
+  });
   const link = card.href
     ? `<a class="stat-card-link" href="${escapeHtml(card.href)}" aria-label="${escapeHtml(
         card.linkLabel || card.label
@@ -16,7 +21,7 @@ function summaryCardMarkup(card) {
         <span class="stat-label">${escapeHtml(card.label)}</span>
         <span class="stat-icon">${icon(card.iconName || 'wallet')}</span>
       </div>
-      <strong class="stat-value">${escapeHtml(card.value)}</strong>
+      <strong class="stat-value"${countAttrs}>${escapeHtml(card.value)}</strong>
       ${
         card.meta
           ? `<p class="stat-meta">${metaIcon}<span>${escapeHtml(card.meta)}</span></p>`
@@ -32,8 +37,13 @@ export function renderSummaryCards(container, cards) {
     return;
   }
 
-  container.innerHTML = cards.map(summaryCardMarkup).join('');
+  const containerKey = container.id || 'summary';
+
+  container.innerHTML = cards
+    .map((card) => summaryCardMarkup(card, containerKey))
+    .join('');
   refreshIcons();
+  animateCountUp(container);
 }
 
 export function summaryLoading(container, count = 4) {

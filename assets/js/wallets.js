@@ -45,6 +45,7 @@ import {
 } from './components/states.js';
 import { confirmDialog, openModal } from './components/modal.js';
 import { showToast } from './components/toast.js';
+import { animateCountUp, countUpAttributes } from './components/count-up.js';
 
 const elements = {
   summary: document.getElementById('wallets-summary'),
@@ -195,6 +196,7 @@ function renderSummary() {
     {
       label: 'Total Saldo',
       value: formatCurrency(summary.totalBalance),
+      countTo: summary.totalBalance,
       meta:
         summary.count > 0
           ? `Tersebar di ${summary.count} dompet`
@@ -206,6 +208,7 @@ function renderSummary() {
     {
       label: 'Pemasukan Bulan Ini',
       value: formatCurrency(summary.incomeThisMonth),
+      countTo: summary.incomeThisMonth,
       meta:
         summary.incomeThisMonth > 0
           ? 'Uang masuk ke dompet'
@@ -217,6 +220,7 @@ function renderSummary() {
     {
       label: 'Pengeluaran Bulan Ini',
       value: formatCurrency(summary.expenseThisMonth),
+      countTo: summary.expenseThisMonth,
       meta:
         summary.expenseThisMonth > 0
           ? 'Uang keluar dari dompet'
@@ -228,6 +232,7 @@ function renderSummary() {
     {
       label: 'Selisih Bulan Ini',
       value: formatCurrency(summary.netThisMonth),
+      countTo: summary.netThisMonth,
       meta:
         summary.netThisMonth > 0
           ? 'Arus kas positif'
@@ -331,6 +336,7 @@ function renderGrid() {
 
   elements.grid.innerHTML = wallets.map(renderWalletCard).join('');
   refreshIcons();
+  animateCountUp(elements.grid);
 }
 
 function renderWalletCard(wallet) {
@@ -342,6 +348,10 @@ function renderWalletCard(wallet) {
   const visualProgress = target > 0 ? calcProgress(balance, target) : 0;
   const safeName = escapeHtml(wallet.name);
   const transferDisabled = state.wallets.length < 2 ? 'disabled' : '';
+  const balanceAttrs = countUpAttributes({
+    value: balance,
+    key: `wallet:${wallet.id}:balance`
+  });
 
   return `
     <article class="glass-card wallet-card wallet-tone-${escapeHtml(color.value)}">
@@ -365,7 +375,7 @@ function renderWalletCard(wallet) {
 
       <div class="wallet-balance">
         <span>Saldo saat ini</span>
-        <strong>${formatCurrency(balance)}</strong>
+        <strong${balanceAttrs}>${formatCurrency(balance)}</strong>
       </div>
 
       ${

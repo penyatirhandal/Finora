@@ -43,6 +43,7 @@ const REQUIRED_FILES = [
   'assets/js/components/states.js',
   'assets/js/components/layout.js',
   'assets/js/components/summary.js',
+  'assets/js/components/count-up.js',
   'assets/js/components/charts.js',
   'assets/js/components/scroll-top.js',
   'assets/js/theme.js',
@@ -437,6 +438,70 @@ test('halaman dompet, navigasi, dan sistem motion terhubung', async () => {
   assert.match(modal, /is-closing/);
   assert.match(gradle, /versionCode 6/);
   assert.match(gradle, /versionName "2\.4"/);
+});
+
+test('animasi angka saldo terhubung ke ringkasan dan kartu', async () => {
+  const countUp = await readFile(
+    path.join(root, 'assets/js/components/count-up.js'),
+    'utf8'
+  );
+  const summary = await readFile(
+    path.join(root, 'assets/js/components/summary.js'),
+    'utf8'
+  );
+  const motion = await readFile(
+    path.join(root, 'assets/js/components/motion.js'),
+    'utf8'
+  );
+  const dashboard = await readFile(
+    path.join(root, 'assets/js/dashboard.js'),
+    'utf8'
+  );
+  const wallets = await readFile(
+    path.join(root, 'assets/js/wallets.js'),
+    'utf8'
+  );
+  const savings = await readFile(
+    path.join(root, 'assets/js/savings.js'),
+    'utf8'
+  );
+  const debts = await readFile(
+    path.join(root, 'assets/js/debts.js'),
+    'utf8'
+  );
+  const receivables = await readFile(
+    path.join(root, 'assets/js/receivables.js'),
+    'utf8'
+  );
+  const dashboardCss = await readFile(
+    path.join(root, 'assets/css/dashboard.css'),
+    'utf8'
+  );
+  const pagesCss = await readFile(
+    path.join(root, 'assets/css/pages.css'),
+    'utf8'
+  );
+
+  assert.match(countUp, /requestAnimationFrame/);
+  assert.match(countUp, /prefers-reduced-motion:\s*reduce/);
+  assert.match(countUp, /data-count-to/);
+  assert.match(countUp, /finora:route-idle/);
+  assert.match(countUp, /sr-only/);
+  assert.match(countUp, /formatCurrency/);
+  assert.match(summary, /animateCountUp/);
+  assert.match(summary, /countUpAttributes/);
+  assert.match(summary, /countTo/);
+  assert.match(motion, /finora:route-idle/);
+  assert.match(dashboard, /countTo:/);
+  assert.match(dashboard, /animateCountUp/);
+  assert.match(wallets, /countTo:/);
+  assert.match(wallets, /animateCountUp/);
+  assert.match(savings, /countTo:/);
+  assert.match(savings, /animateCountUp/);
+  assert.match(debts, /countTo:/);
+  assert.match(receivables, /countTo:/);
+  assert.match(dashboardCss, /font-variant-numeric:\s*tabular-nums/);
+  assert.match(pagesCss, /font-variant-numeric:\s*tabular-nums/);
 });
 
 test('tema gelap, foto profil, dan kontrol gulir terhubung', async () => {

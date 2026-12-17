@@ -128,6 +128,7 @@ const ledger = createLedgerPage({
       {
         label: 'Total Piutang',
         value: formatCurrency(summary.totalAmount),
+        countTo: summary.totalAmount,
         meta:
           summary.activeCount > 0
             ? `${summary.activeCount} piutang aktif`
@@ -139,6 +140,7 @@ const ledger = createLedgerPage({
       {
         label: 'Sudah Dikembalikan',
         value: formatCurrency(summary.totalReceived),
+        countTo: summary.totalReceived,
         meta: `${receivedPercent}% dari total piutang`,
         iconName: 'circle-check-big',
         tone: 'success',
@@ -147,6 +149,7 @@ const ledger = createLedgerPage({
       {
         label: 'Sisa Piutang',
         value: formatCurrency(summary.totalRemaining),
+        countTo: summary.totalRemaining,
         meta:
           summary.activeCount > 0
             ? 'Menunggu pengembalian'

@@ -36,6 +36,7 @@ import {
 } from './components/states.js';
 import { confirmDialog, openModal } from './components/modal.js';
 import { showToast } from './components/toast.js';
+import { animateCountUp, countUpAttributes } from './components/count-up.js';
 import { renderSavingsDetailChart } from './components/charts.js';
 
 const elements = {
@@ -181,6 +182,7 @@ function renderSummary() {
     {
       label: 'Total Saldo',
       value: formatCurrency(summary.totalCurrent),
+      countTo: summary.totalCurrent,
       meta:
         summary.count > 0
           ? `Dari ${summary.count} target tabungan`
@@ -192,6 +194,7 @@ function renderSummary() {
     {
       label: 'Total Target',
       value: formatCurrency(summary.totalTarget),
+      countTo: summary.totalTarget,
       meta:
         summary.totalTarget > 0
           ? `${overallProgress}% sudah terkumpul`
@@ -321,6 +324,7 @@ function renderGrid() {
 
   elements.grid.innerHTML = items.map(renderSavingsCard).join('');
   refreshIcons();
+  animateCountUp(elements.grid);
 }
 
 function renderSavingsCard(item) {
@@ -335,6 +339,14 @@ function renderSavingsCard(item) {
       ? 'saving-deadline is-soon'
       : 'saving-deadline';
   const safeName = escapeHtml(item.name);
+  const currentAttrs = countUpAttributes({
+    value: current,
+    key: `saving:${item.id}:current`
+  });
+  const targetAttrs = countUpAttributes({
+    value: target,
+    key: `saving:${item.id}:target`
+  });
 
   return `
     <article class="glass-card saving-card">
@@ -356,8 +368,8 @@ function renderSavingsCard(item) {
       )}</p>
 
       <div class="saving-amounts">
-        <strong>${formatCurrency(current)}</strong>
-        <span>dari ${formatCurrency(target)}</span>
+        <strong${currentAttrs}>${formatCurrency(current)}</strong>
+        <span>dari <span${targetAttrs}>${formatCurrency(target)}</span></span>
       </div>
       <p class="saving-target-line">
         ${

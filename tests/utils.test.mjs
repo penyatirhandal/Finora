@@ -25,6 +25,7 @@ import {
   todayISO,
   validateAmount
 } from '../assets/js/utils.js';
+import { countUpAttributes } from '../assets/js/components/count-up.js';
 
 test('formatCurrency memakai format Rupiah', () => {
   const formatted = formatCurrency(1500000);
@@ -156,4 +157,18 @@ test('isSameMonth membandingkan bulan transaksi dengan aman', () => {
   assert.equal(isSameMonth('2026-10-31', '2026-11-01'), false);
   assert.equal(isSameMonth('', '2026-11-01'), false);
   assert.equal(isSameMonth('bukan tanggal', new Date(2026, 10, 2)), false);
+});
+
+test('countUpAttributes menghasilkan atribut animasi yang aman', () => {
+  const attrs = countUpAttributes({
+    value: 1250000,
+    key: 'dashboard:saldo "utama"'
+  });
+
+  assert.match(attrs, /data-count-to="1250000"/);
+  assert.match(attrs, /data-count-format="currency"/);
+  assert.match(attrs, /data-count-key="dashboard:saldo &quot;utama&quot;"/);
+  assert.equal(countUpAttributes({ value: undefined }), '');
+  assert.equal(countUpAttributes({ value: '' }), '');
+  assert.equal(countUpAttributes({ value: 'bukan angka' }), '');
 });
