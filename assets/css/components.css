@@ -163,9 +163,10 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 10px;
   overflow: hidden;
   padding: 20px;
+  container-type: inline-size;
   transition: transform var(--transition), box-shadow var(--transition),
     border-color var(--transition);
 }
@@ -181,14 +182,16 @@
 
 .stat-top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
+  min-width: 0;
 }
 
 .stat-icon {
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   width: 42px;
   height: 42px;
   border-radius: 14px;
@@ -231,31 +234,45 @@
 }
 
 .stat-label {
+  min-width: 0;
   color: var(--text-secondary);
   font-size: 12px;
   font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .stat-value {
   display: block;
-  margin-top: 3px;
+  margin-top: 0;
   font-size: clamp(20px, 1.9vw, 26px);
+  font-size: clamp(18px, 13cqi, 26px);
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
   letter-spacing: -0.035em;
-  line-height: 1.25;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .stat-meta {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
   color: var(--text-muted);
   font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.stat-meta span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .stat-meta svg {
+  flex-shrink: 0;
   width: 14px;
   height: 14px;
+  margin-top: 1px;
 }
 
 .stat-card-link {

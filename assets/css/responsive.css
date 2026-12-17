@@ -12,6 +12,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .summary-grid > .stat-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   .dashboard-main-grid,
   .dashboard-secondary-grid,
   .settings-grid,
@@ -25,6 +29,154 @@
 
   .page-content {
     padding: 22px 24px 40px;
+  }
+}
+
+/* Tablet dengan 3 kartu ringkasan: isi satu baris agar tidak menyisakan
+   kolom kosong. Pada layar lebih sempit tetap 2 kolom. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .summary-grid:has(> .stat-card:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .summary-grid:has(> .stat-card:nth-child(3):last-child) > .stat-card:last-child {
+    grid-column: auto;
+  }
+}
+
+/* =========================================================
+   TABLET, LANDSCAPE PHONE, & JENDELA SEMPIT: TABEL JADI KARTU
+   ========================================================= */
+@media (max-width: 1199px) {
+  .table-stack {
+    min-width: 0;
+  }
+
+  .table-stack thead {
+    display: none;
+  }
+
+  .table-stack,
+  .table-stack tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .table-stack tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .table-stack tr {
+    display: block;
+    padding: 12px 13px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .table-stack td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 5px 0;
+    border: 0;
+    text-align: right;
+  }
+
+  .table-stack td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  .table-stack td:first-child {
+    padding-top: 0;
+  }
+
+  .table-stack td:last-child {
+    margin-top: 6px;
+    padding-top: 10px;
+    padding-bottom: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .table-stack td[data-label=""]::before {
+    display: none;
+  }
+
+  .table-stack .cell-primary {
+    min-width: 0;
+    justify-content: flex-end;
+    text-align: right;
+  }
+
+  .table-stack .cell-primary small {
+    max-width: 100%;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    line-height: 1.4;
+  }
+
+  .table-stack .cell-date {
+    align-items: flex-end;
+  }
+
+  .table-stack .row-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .table-stack.table-empty-row td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .table-stack.table-empty-row td::before {
+    display: none;
+  }
+
+  .table-wrap:has(.table-stack) {
+    overflow: visible;
+    background: transparent;
+    border: 0;
+  }
+
+  .table-stack .cell-person-button {
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .table-stack .cell-person-arrow {
+    display: none;
+  }
+}
+
+/* Tabel desktop pada layar sedang (1200-1279px): rapatkan padding dan
+   izinkan keterangan membungkus agar seluruh kolom serta tombol aksi
+   tetap terlihat tanpa gulir horizontal. */
+@media (min-width: 1200px) and (max-width: 1279px) {
+  .data-table th,
+  .data-table td {
+    padding-right: 9px;
+    padding-left: 9px;
+  }
+
+  .data-table .cell-primary small {
+    max-width: 100%;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    line-height: 1.35;
   }
 }
 
@@ -108,8 +260,12 @@
   }
 
   .stat-card {
-    padding: 15px;
     gap: 9px;
+    padding: 15px;
+  }
+
+  .stat-top {
+    gap: 8px;
   }
 
   .stat-icon {
@@ -123,16 +279,23 @@
     height: 17px;
   }
 
-  .stat-value {
-    font-size: 20px;
-  }
-
   .stat-label {
-    font-size: 11px;
+    font-size: 11.5px;
   }
 
   .stat-meta {
+    gap: 5px;
     font-size: 10.5px;
+  }
+
+  .stat-meta svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .profile-photo-actions .btn {
+    min-height: 38px;
+    padding: 8px 12px;
   }
 
   .glass-card {
@@ -235,8 +398,23 @@
     height: 34px;
   }
 
-  .history-main small {
+  .history-main strong {
+    display: -webkit-box;
+    overflow: hidden;
     white-space: normal;
+    text-overflow: clip;
+    line-height: 1.4;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .history-main small {
+    display: -webkit-box;
+    overflow: hidden;
+    white-space: normal;
+    line-height: 1.4;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 
   .history-side {
@@ -359,11 +537,17 @@
 
   .theme-option {
     flex: 1;
+    min-height: 38px;
+    padding: 8px 11px;
     text-align: center;
   }
 
   .data-card-header {
     margin-bottom: 12px;
+  }
+
+  .filter-tab {
+    padding: 8px 13px;
   }
 
   /* ---------- Dock menyesuaikan layar kecil ---------- */
@@ -386,121 +570,23 @@
     height: 20px;
   }
 
-  /* ---------- Table -> stacked cards ---------- */
-  .table-stack {
-    min-width: 0;
-  }
-
-  .table-stack thead {
-    display: none;
-  }
-
-  .table-stack,
-  .table-stack tbody {
-    display: block;
-    width: 100%;
-  }
-
-  .table-stack tbody {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-  }
-
-  .table-stack tr {
-    display: block;
-    padding: 12px 13px;
-    background: var(--surface-soft);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-  }
-
-  .table-stack td {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 14px;
-    padding: 5px 0;
-    border: 0;
-    text-align: right;
-  }
-
-  .table-stack td::before {
-    content: attr(data-label);
-    flex-shrink: 0;
-    color: var(--text-muted);
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    text-align: left;
-    text-transform: uppercase;
-  }
-
-  .table-stack td:first-child {
-    padding-top: 0;
-  }
-
-  .table-stack td:last-child {
-    margin-top: 6px;
-    padding-top: 10px;
-    padding-bottom: 0;
-    border-top: 1px solid var(--border);
-  }
-
-  .table-stack td[data-label=""]::before {
-    display: none;
-  }
-
-  .table-stack .cell-primary {
-    min-width: 0;
-    justify-content: flex-end;
-    text-align: right;
-  }
-
-  .table-stack .cell-primary small {
-    max-width: 180px;
-  }
-
-  .table-stack .cell-date {
-    align-items: flex-end;
-  }
-
-  .table-stack .row-actions {
-    width: 100%;
-    justify-content: flex-end;
-  }
-
-  .table-stack.table-empty-row td {
-    display: block;
-    padding: 0;
-    border: 0;
-  }
-
-  .table-stack.table-empty-row td::before {
-    display: none;
-  }
-
-  .table-wrap:has(.table-stack) {
-    overflow: visible;
-    background: transparent;
-    border: 0;
-  }
-
-  .table-stack .cell-person-button {
-    justify-content: flex-start;
-    text-align: left;
-  }
-
-  .table-stack .cell-person-arrow {
-    display: none;
-  }
-
   .profile-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .contact-hero {
     align-items: flex-start;
+  }
+}
+
+/* Layar lebar ponsel / tablet kecil: beri ruang samping yang lebih lega. */
+@media (min-width: 600px) and (max-width: 767px) {
+  .app-header {
+    padding: 24px 24px 0;
+  }
+
+  .page-content {
+    padding: 20px 24px 34px;
   }
 }
 
@@ -568,13 +654,31 @@
     flex: 1 1 40%;
   }
 
+  .pagination {
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .pagination-info {
+    width: 100%;
+    text-align: center;
+  }
+
   .pagination-actions {
+    flex-wrap: wrap;
     width: 100%;
     justify-content: space-between;
+    gap: 8px;
   }
 
   .pagination-actions .btn {
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .page-indicator {
+    order: -1;
+    flex: 0 0 100%;
   }
 
   .header-actions {

@@ -1000,7 +1000,11 @@
 
 .theme-option {
   position: relative;
-  padding: 6px 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 7px 11px;
   overflow: hidden;
   color: var(--text-secondary);
   border-radius: 9px;

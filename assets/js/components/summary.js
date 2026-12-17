@@ -13,12 +13,10 @@ function summaryCardMarkup(card) {
   return `
     <article class="glass-card stat-card stat-tone-${escapeHtml(tone)}">
       <div class="stat-top">
-        <div>
-          <span class="stat-label">${escapeHtml(card.label)}</span>
-          <strong class="stat-value">${escapeHtml(card.value)}</strong>
-        </div>
+        <span class="stat-label">${escapeHtml(card.label)}</span>
         <span class="stat-icon">${icon(card.iconName || 'wallet')}</span>
       </div>
+      <strong class="stat-value">${escapeHtml(card.value)}</strong>
       ${
         card.meta
           ? `<p class="stat-meta">${metaIcon}<span>${escapeHtml(card.meta)}</span></p>`
@@ -48,12 +46,10 @@ export function summaryLoading(container, count = 4) {
     () => `
       <div class="glass-card stat-card" aria-hidden="true">
         <div class="stat-top">
-          <div>
-            <span class="skeleton skeleton-text" style="--skeleton-width: 48%"></span>
-            <span class="skeleton skeleton-title" style="--skeleton-title-width: 72%; --skeleton-title-height: 22px; --skeleton-title-margin-top: 11px"></span>
-          </div>
+          <span class="skeleton skeleton-text" style="--skeleton-width: 48%"></span>
           <span class="skeleton skeleton-circle"></span>
         </div>
+        <span class="skeleton skeleton-title" style="--skeleton-title-width: 72%; --skeleton-title-height: 22px; --skeleton-title-margin-top: 0"></span>
         <span class="skeleton skeleton-text" style="--skeleton-width: 62%"></span>
       </div>
     `

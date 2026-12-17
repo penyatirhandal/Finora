@@ -360,8 +360,9 @@ export function createLedgerPage(config) {
           ${formatCurrency(amount)}
         </td>
         <td data-label="${escapeHtml(config.labels.paidLabel)}">
-          <span>${formatCurrency(paid)}</span>
-          <small class="muted"> · ${progress}%</small>
+          <span>
+            <span>${formatCurrency(paid)}</span><small class="muted"> · ${progress}%</small>
+          </span>
         </td>
         <td data-label="${escapeHtml(config.labels.remainingLabel)}" class="text-right">
           <strong class="${remainingClass}">
