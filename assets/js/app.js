@@ -9,6 +9,7 @@ import {
 import { icon, refreshIcons } from './icons.js';
 import { escapeHtml, getErrorMessage } from './utils.js';
 import { initNativeShell } from './native.js';
+import { initSmoothScroll } from './components/smooth-scroll.js';
 import { initTheme } from './theme.js';
 
 const PAGE_LOADERS = {
@@ -53,6 +54,7 @@ async function bootstrap() {
   initPageTransitions();
   startRouteProgress();
   initMicroInteractions();
+  initSmoothScroll();
   refreshIcons();
 
   let profile;

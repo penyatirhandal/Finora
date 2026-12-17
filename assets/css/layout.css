@@ -6,6 +6,12 @@ html {
     var(--motion-ease-standard);
 }
 
+/* Saat inersia roda aktif, tiap frame harus langsung memposisikan gulir
+   tanpa menumpuk animasi smooth bawaan CSS. */
+html.is-smooth-scrolling {
+  scroll-behavior: auto !important;
+}
+
 body {
   position: relative;
   isolation: isolate;
